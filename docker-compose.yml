@@ -1,0 +1,36 @@
+version: "2.4"
+
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - emp-network
+  postgres:
+    image: postgres:latest
+    environment:
+      POSTGRES_USER: tatu
+      POSTGRES_PASSWORD: 12345678
+      POSTGRES_DB: docker
+    ports:
+      - "5434:5432"
+    networks:
+      - emp-network
+    volumes:
+      - postgres-emp-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tatu -d docker"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  emp-network:
+    driver: bridge
+
+volumes:
+  postgres-emp-data:
